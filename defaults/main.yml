@@ -20,5 +20,5 @@ asterisk_menuselect_enable:
   - EXTRA-SOUNDS-EN-WAV
 asterisk_menuselect_disable:
   - pbx_dundi
-asterisk_runuser: root
-asterisk_rungroup: root
+asterisk_runuser: asterisk
+asterisk_rungroup: asterisk
