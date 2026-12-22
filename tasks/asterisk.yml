@@ -122,7 +122,6 @@
 - name: Fix directory permissions
   file: state=directory recurse=yes owner={{ asterisk_runuser }} group={{ asterisk_rungroup }} path={{ item }}
   with_items:
-  - "{{ asterisk_install_prefix }}/etc/asterisk"
   - "{{ asterisk_install_prefix }}/var/run/asterisk"
   - "{{ asterisk_install_prefix }}/var/lib/asterisk"
   - "{{ asterisk_install_prefix }}/var/spool/asterisk"
