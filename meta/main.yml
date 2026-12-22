@@ -147,6 +147,7 @@ galaxy_info:
   #  - all
   #  - etch
     - jessie
+    - trixie
   #  - lenny
   #  - sid
   #  - squeeze

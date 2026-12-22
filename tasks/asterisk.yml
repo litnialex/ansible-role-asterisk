@@ -1,6 +1,7 @@
 # Install packages needed by this role with any type of connection.
 - name: Install asterisk role dependencies
-  apt: name={{ asterisk_pkg_deps }}
+  apt:
+    name: "{{ asterisk_pkg_deps }}"
 
 # Is role "pre" still needed with docker?
 - name: Run pre role on docker
@@ -47,8 +48,14 @@
   when: not 'skipped' in asterisk_build_deps.keys() and asterisk_build_deps.stdout != ""
 
 - block:
+  - name: Remove build output of the previous version
+    command: git clean -fdx -e /addons/mp3 chdir={{ asterisk_src_dir }}
+
   - name: Download mp3 source code
     command: ./contrib/scripts/get_mp3_source.sh chdir={{ asterisk_src_dir }} creates=addons/mp3/mpg123.h
+    # svn.digium.com is not always reachable; build without mp3 rather than fail
+    ignore_errors: True
+    register: asterisk_mp3_source
   
   - name: Configure asterisk
     command: ./configure {{ asterisk_configure_options }} chdir={{ asterisk_src_dir }}
@@ -64,13 +71,13 @@
     # with all options!
     command: >
       menuselect/menuselect
-      --enable {{ asterisk_menuselect_enable | join(' --enable ') }}
-      --disable {{ asterisk_menuselect_disable | join(' --enable ') }}
+      --enable {{ (asterisk_menuselect_enable | difference(['format_mp3'] if asterisk_mp3_source is failed else [])) | join(' --enable ') }}
+      --disable {{ asterisk_menuselect_disable | join(' --disable ') }}
     args:
       chdir: "{{ asterisk_src_dir }}"
   
   - name: Run custom pre-make commands
-    command: "{{ item }} chdir={{ iasterisk_srcdir }}"
+    command: "{{ item }} chdir={{ asterisk_src_dir }}"
     with_items: "{{ asterisk_pre_make_commands }}"
   
   - name: Make
