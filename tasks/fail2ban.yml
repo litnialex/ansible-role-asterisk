@@ -1,0 +1,37 @@
+- name: Install fail2ban
+  apt:
+    name: fail2ban
+
+- name: Log asterisk security events to a file for fail2ban
+  lineinfile:
+    path: "{{ asterisk_install_prefix }}/etc/asterisk/logger.conf"
+    line: security.log => security
+    insertafter: '^\[logfiles\]'
+  register: asterisk_logger_conf
+
+- name: Reload asterisk logger
+  command: asterisk -rx "logger reload"
+  when: asterisk_logger_conf is changed
+  # asterisk may not be running yet; it reads logger.conf when it starts
+  failed_when: false
+
+- name: Create security log, so the jail starts before asterisk writes to it
+  file:
+    path: "{{ asterisk_install_prefix }}/var/log/asterisk/security.log"
+    state: touch
+    owner: "{{ asterisk_runuser }}"
+    group: "{{ asterisk_rungroup }}"
+    access_time: preserve
+    modification_time: preserve
+
+- name: Install asterisk fail2ban jail
+  template:
+    src: fail2ban/jail.d/asterisk.conf
+    dest: /etc/fail2ban/jail.d/asterisk.conf
+  notify: Restart fail2ban
+
+- name: Start fail2ban
+  service:
+    name: fail2ban
+    state: started
+    enabled: True

@@ -1,2 +1,6 @@
 - import_tasks: asterisk.yml
   tags: asterisk
+
+- import_tasks: fail2ban.yml
+  tags: asterisk
+  when: asterisk_fail2ban | bool

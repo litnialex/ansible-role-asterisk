@@ -22,3 +22,11 @@ asterisk_menuselect_disable:
   - pbx_dundi
 asterisk_runuser: asterisk
 asterisk_rungroup: asterisk
+# SIP transport ports: 5060 for UDP and TCP, 5061 for TLS
+asterisk_sip_ports:
+  - 5060
+  - 5061
+asterisk_fail2ban: True
+asterisk_fail2ban_maxretry: 10
+asterisk_fail2ban_findtime: 6h
+asterisk_fail2ban_bantime: 1d
